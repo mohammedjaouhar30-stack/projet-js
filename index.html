@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Hotel Manager Pro | Gestion Hôtelière Premium</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Système de gestion hôtelière premium - Gérez vos chambres, réservations, clients et factures">
+    <meta name="keywords" content="hôtel, gestion, réservation, chambre, client, facture">
+    <meta name="author" content="Hotel Manager Pro">
+    <meta property="og:title" content="Hotel Manager Pro">
+    <meta property="og:description" content="Dashboard de gestion hôtelière premium">
+    <meta property="og:image" content="https://images.unsplash.com/photo-1611892440504-42a792e24d32">
+    
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏨</text></svg>">
+    
+    <!-- Préconnexion pour performance -->
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link rel="preconnect" href="https://images.unsplash.com">
+    
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Arrière-plan -->
+    <div class="hero-background" id="heroBackground"></div>
+    <div class="hotel-badge">
+        <i class="fas fa-crown" aria-hidden="true"></i>
+        <span>★★★★★ Luxury Hotel</span>
+    </div>
+    
+    <!-- Notifications -->
+    <div class="notifications-container" id="notificationsContainer"></div>
+    
+    <!-- Loading -->
+    <div class="loading-overlay hidden" id="loadingOverlay">
+        <div class="spinner"></div>
+        <div class="loading-text">Chargement de votre hôtel...</div>
+    </div>
+
+    <!-- Page de Login -->
+    <div class="login-container" id="loginPage">
+        <div class="login-box">
+            <div class="login-header">
+                <div class="hotel-logo">
+                    <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=120&h=120&fit=crop&crop=center&auto=format" 
+                         alt="Hotel Luxe Palace" 
+                         class="logo-image"
+                         loading="lazy">
+                    <i class="fa-solid fa-hotel logo-icon" aria-hidden="true"></i>
+                </div>
+                <h1>Hotel Manager Pro</h1>
+                <p class="tagline">Gestion Premium pour Hôtels 5 Étoiles</p>
+            </div>
+            
+            <div class="login-stats">
+                <div class="stat">
+                    <i class="fas fa-bed" aria-hidden="true"></i>
+                    <div>
+                        <strong>68</strong>
+                        <span>Chambres</span>
+                    </div>
+                </div>
+                <div class="stat">
+                    <i class="fas fa-swimming-pool" aria-hidden="true"></i>
+                    <div>
+                        <strong>3</strong>
+                        <span>Piscines</span>
+                    </div>
+                </div>
+                <div class="stat">
+                    <i class="fas fa-utensils" aria-hidden="true"></i>
+                    <div>
+                        <strong>2</strong>
+                        <span>Restaurants</span>
+                    </div>
+                </div>
+            </div>
+            
+            <form id="loginForm">
+                <div class="input-group">
+                    <i class="fa fa-user" aria-hidden="true"></i>
+                    <input type="text" id="username" placeholder="Nom d'utilisateur" required
+                           aria-label="Nom d'utilisateur">
+                </div>
+                <div class="input-group">
+                    <i class="fa fa-lock" aria-hidden="true"></i>
+                    <input type="password" id="password" placeholder="Mot de passe" required
+                           aria-label="Mot de passe" autocomplete="current-password">
+                </div>
+                
+                <div class="login-options">
+                    <label>
+                        <input type="checkbox" id="remember">
+                        Se souvenir de moi
+                    </label>
+                </div>
+                
+                <button type="submit" class="btn-login">
+                    <i class="fa fa-sign-in-alt" aria-hidden="true"></i> Accéder au Dashboard
+                </button>
+                
+                <div id="loginError" class="error-message hidden"></div>
+            </form>
+            
+            <div class="login-footer">
+                <p><strong>Comptes de démo :</strong></p>
+                <div class="demo-accounts">
+                    <div class="account">
+                        <i class="fas fa-crown" aria-hidden="true"></i>
+                        <span>Admin : <code>admin</code> / <code>admin</code></span>
+                    </div>
+                    <div class="account">
+                        <i class="fas fa-user-tie" aria-hidden="true"></i>
+                        <span>Manager : <code>manager</code> / <code>manager123</code></span>
+                    </div>
+                    <div class="account">
+                        <i class="fas fa-concierge-bell" aria-hidden="true"></i>
+                        <span>Réception : <code>reception</code> / <code>reception</code></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application -->
+    <div id="appContainer" class="hidden">
+        <!-- Navbar -->
+        <nav class="navbar" aria-label="Navigation principale">
+            <div class="nav-left">
+                <button id="toggleSidebar" class="nav-toggle" aria-label="Basculer le menu">
+                    <i class="fa fa-bars" aria-hidden="true"></i>
+                </button>
+                <div class="nav-brand">
+                    <div class="hotel-mini-logo">
+                        <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=50&h=50&fit=crop&crop=center&auto=format" 
+                             alt="Hotel Logo"
+                             loading="lazy">
+                    </div>
+                    <div class="brand-text">
+                        <span class="brand-name">Hotel Luxe Palace</span>
+                        <small class="brand-subtitle">Dashboard Premium</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="nav-center">
+                <div class="date-time">
+                    <i class="fa fa-clock" aria-hidden="true"></i>
+                    <span id="currentDateTime"></span>
+                </div>
+            </div>
+            
+            <div class="nav-right">
+                <button class="nav-btn" id="themeToggle" title="Changer de thème" aria-label="Changer le thème">
+                    <i class="fa fa-moon" aria-hidden="true"></i>
+                </button>
+                
+                <button class="nav-btn" id="helpBtn" title="Aide" aria-label="Ouvrir l'aide">
+                    <i class="fa fa-question-circle" aria-hidden="true"></i>
+                </button>
+                
+                <button class="nav-btn" id="notificationsBtn" aria-label="Notifications">
+                    <i class="fa fa-bell" aria-hidden="true"></i>
+                    <span class="notification-count">3</span>
+                </button>
+                
+                <div class="user-dropdown">
+                    <div class="user-info" id="userDropdownBtn" role="button" aria-expanded="false" aria-haspopup="true">
+                        <img src="https://i.pravatar.cc/100?img=32" alt="Admin" id="userAvatar" loading="lazy">
+                        <div>
+                            <strong id="userName">Administrateur</strong>
+                            <small id="userRole">Gérant Principal</small>
+                        </div>
+                        <i class="fa fa-chevron-down" aria-hidden="true"></i>
+                    </div>
+                    <div class="user-menu hidden" id="userMenu" role="menu">
+                        <a href="#" class="menu-link" role="menuitem"><i class="fa fa-user" aria-hidden="true"></i> Mon profil</a>
+                        <a href="#" class="menu-link" role="menuitem" data-page="settings"><i class="fa fa-cog" aria-hidden="true"></i> Paramètres</a>
+                        <div class="divider"></div>
+                        <a href="#" class="menu-link" role="menuitem" id="logoutBtn"><i class="fa fa-sign-out-alt" aria-hidden="true"></i> Déconnexion</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar" aria-label="Menu latéral">
+            <div class="sidebar-header">
+                <div class="hotel-sidebar-info">
+                    <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=80&h=80&fit=crop&crop=center&auto=format" 
+                         alt="Hotel Luxe Palace"
+                         loading="lazy">
+                    <div>
+                        <h3>Luxe Palace</h3>
+                        <div class="hotel-stars">
+                            <i class="fas fa-star" aria-hidden="true"></i>
+                            <i class="fas fa-star" aria-hidden="true"></i>
+                            <i class="fas fa-star" aria-hidden="true"></i>
+                            <i class="fas fa-star" aria-hidden="true"></i>
+                            <i class="fas fa-star" aria-hidden="true"></i>
+                        </div>
+                        <small>Depuis 1928</small>
+                    </div>
+                </div>
+            </div>
+            
+            <ul class="sidebar-menu" role="menubar">
+                <li role="none">
+                    <a href="#" class="menu-item active" data-page="dashboard" role="menuitem">
+                        <i class="fa fa-chart-pie" aria-hidden="true"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                
+                <li role="none">
+                    <a href="#" class="menu-item" data-page="rooms" role="menuitem">
+                        <i class="fa fa-bed" aria-hidden="true"></i>
+                        <span>Chambres</span>
+                        <span class="menu-badge" id="roomsBadge">68</span>
+                    </a>
+                </li>
+                
+                <li role="none">
+                    <a href="#" class="menu-item" data-page="reservations" role="menuitem">
+                        <i class="fa fa-calendar-alt" aria-hidden="true"></i>
+                        <span>Réservations</span>
+                        <span class="menu-badge" id="reservationsBadge">12</span>
+                    </a>
+                </li>
+                
+                <li role="none">
+                    <a href="#" class="menu-item" data-page="clients" role="menuitem">
+                        <i class="fa fa-users" aria-hidden="true"></i>
+                        <span>Clients</span>
+                        <span class="menu-badge" id="clientsBadge">156</span>
+                    </a>
+                </li>
+                
+                <li role="none">
+                    <a href="#" class="menu-item" data-page="invoices" role="menuitem">
+                        <i class="fa fa-file-invoice" aria-hidden="true"></i>
+                        <span>Factures</span>
+                    </a>
+                </li>
+                
+                <li class="menu-divider" role="separator"></li>
+                
+                <li role="none">
+                    <a href="#" class="menu-item" data-page="settings" role="menuitem">
+                        <i class="fa fa-cogs" aria-hidden="true"></i>
+                        <span>Paramètres</span>
+                    </a>
+                </li>
+                
+                <li role="none">
+                    <a href="#" class="menu-item" data-page="help" role="menuitem">
+                        <i class="fa fa-question-circle" aria-hidden="true"></i>
+                        <span>Aide</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="sidebar-footer">
+                <div class="hotel-features">
+                    <div class="feature">
+                        <i class="fas fa-wifi" aria-hidden="true"></i>
+                        <span>WiFi Premium</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-swimming-pool" aria-hidden="true"></i>
+                        <span>Piscine</span>
+                    </div>
+                    <div class="feature">
+                        <i class="fas fa-spa" aria-hidden="true"></i>
+                        <span>Spa</span>
+                    </div>
+                </div>
+                <small class="version">v2.1.4</small>
+            </div>
+        </aside>
+
+        <!-- Contenu Principal -->
+        <main class="main-content">
+            <!-- Dashboard -->
+            <section class="page active" id="dashboard">
+                <div class="page-header">
+                    <h1><i class="fa fa-chart-pie" aria-hidden="true"></i> Dashboard Executive</h1>
+                    <p>Vue d'ensemble de votre établissement 5 étoiles</p>
+                </div>
+
+                <!-- Statistiques -->
+                <div class="stats-grid">
+                    <div class="stat-card revenue">
+                        <div class="stat-icon">
+                            <i class="fa fa-euro-sign" aria-hidden="true"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="revenueAmount">8,450 €</h3>
+                            <p>Revenu mensuel</p>
+                            <div class="stat-trend up">
+                                <i class="fa fa-arrow-up" aria-hidden="true"></i> 18% vs mois dernier
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card occupancy">
+                        <div class="stat-icon">
+                            <i class="fa fa-chart-line" aria-hidden="true"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="occupancyRate">78%</h3>
+                            <p>Taux d'occupation</p>
+                            <div class="stat-trend up">
+                                <i class="fa fa-arrow-up" aria-hidden="true"></i> 12% vs hier
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card clients">
+                        <div class="stat-icon">
+                            <i class="fa fa-users" aria-hidden="true"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="clientsCount">156</h3>
+                            <p>Clients actifs</p>
+                            <div class="stat-trend up">
+                                <i class="fa fa-arrow-up" aria-hidden="true"></i> 24 nouveaux
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card rooms">
+                        <div class="stat-icon">
+                            <i class="fa fa-bed" aria-hidden="true"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3 id="availableRooms">42</h3>
+                            <p>Chambres disponibles</p>
+                            <div class="stat-trend down">
+                                <i class="fa fa-arrow-down" aria-hidden="true"></i> 3 réservations
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Contenu Dashboard -->
+                <div class="dashboard-content">
+                    <!-- Graphique -->
+                    <div class="dashboard-card large">
+                        <div class="card-header">
+                            <h3><i class="fa fa-chart-line" aria-hidden="true"></i> Occupations des 7 derniers jours</h3>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="occupancyChart" aria-label="Graphique d'occupation" role="img"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Arrivées/Départs -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3><i class="fa fa-calendar-day" aria-hidden="true"></i> Aujourd'hui</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="today-section">
+                                <div class="today-item arrivals">
+                                    <h4>Arrivées <span class="badge success">5</span></h4>
+                                    <ul class="today-list" id="todayArrivals" role="list"></ul>
+                                </div>
+                                <div class="today-item departures">
+                                    <h4>Départs <span class="badge warning">3</span></h4>
+                                    <ul class="today-list" id="todayDepartures" role="list"></ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Statut des chambres -->
+                    <div class="dashboard-card">
+                        <div class="card-header">
+                            <h3><i class="fa fa-bed" aria-hidden="true"></i> Statut des chambres</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="rooms-status">
+                                <div class="status-item">
+                                    <div class="status-dot free"></div>
+                                    <span>Libres</span>
+                                    <strong id="freeRooms">42</strong>
+                                </div>
+                                <div class="status-item">
+                                    <div class="status-dot occupied"></div>
+                                    <span>Occupées</span>
+                                    <strong id="occupiedRooms">24</strong>
+                                </div>
+                                <div class="status-item">
+                                    <div class="status-dot reserved"></div>
+                                    <span>Réservées</span>
+                                    <strong id="reservedRooms">12</strong>
+                                </div>
+                                <div class="status-item">
+                                    <div class="status-dot maintenance"></div>
+                                    <span>Maintenance</span>
+                                    <strong id="maintenanceRooms">2</strong>
+                                </div>
+                            </div>
+                            <div class="status-chart">
+                                <div class="chart-bar free" style="width: 52.5%"></div>
+                                <div class="chart-bar occupied" style="width: 30%"></div>
+                                <div class="chart-bar reserved" style="width: 15%"></div>
+                                <div class="chart-bar maintenance" style="width: 2.5%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Dernières réservations -->
+                    <div class="dashboard-card large">
+                        <div class="card-header">
+                            <h3><i class="fa fa-history" aria-hidden="true"></i> Dernières réservations</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-container">
+                                <table class="data-table" aria-label="Dernières réservations">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Chambre</th>
+                                            <th scope="col">Client</th>
+                                            <th scope="col">Dates</th>
+                                            <th scope="col">Montant</th>
+                                            <th scope="col">Statut</th>
+                                            <th scope="col">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="recentBookings">
+                                        <!-- Les données seront chargées par JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Suites d'exception -->
+                <div class="suites-section">
+                    <h3><i class="fas fa-crown" aria-hidden="true"></i> Nos Suites d'Exception</h3>
+                    <div class="suites-grid">
+                        <div class="suite-card">
+                            <div class="suite-image">
+                                <img src="https://images.unsplash.com/photo-1582719508461-905c673771fd?w=400&h=300&fit=crop&crop=center&auto=format" 
+                                     alt="Suite Présidentielle"
+                                     loading="lazy">
+                                <div class="suite-badge">
+                                    <i class="fas fa-crown" aria-hidden="true"></i>
+                                    Suite Présidentielle
+                                </div>
+                            </div>
+                            <div class="suite-info">
+                                <h4>Suite Royale</h4>
+                                <p>Vue panoramique, 150m², Jacuzzi privé</p>
+                                <div class="suite-price">1,500 € / nuit</div>
+                            </div>
+                        </div>
+                        
+                        <div class="suite-card">
+                            <div class="suite-image">
+                                <img src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?w=400&h=300&fit=crop&crop=center&auto=format" 
+                                     alt="Suite Executive"
+                                     loading="lazy">
+                                <div class="suite-badge">
+                                    <i class="fas fa-star" aria-hidden="true"></i>
+                                    Suite Executive
+                                </div>
+                            </div>
+                            <div class="suite-info">
+                                <h4>Suite Panoramique</h4>
+                                <p>Balcon privé, 100m², Service 24/7</p>
+                                <div class="suite-price">850 € / nuit</div>
+                            </div>
+                        </div>
+                        
+                        <div class="suite-card">
+                            <div class="suite-image">
+                                <img src="https://images.unsplash.com/photo-1611892440504-42a792e24d32?w=400&h=300&fit=crop&crop=center&auto=format" 
+                                     alt="Chambre Deluxe"
+                                     loading="lazy">
+                                <div class="suite-badge">
+                                    <i class="fas fa-gem" aria-hidden="true"></i>
+                                    Chambre Deluxe
+                                </div>
+                            </div>
+                            <div class="suite-info">
+                                <h4>Chambre Deluxe</h4>
+                                <p>Lit king size, 50m², Salle de bain marbre</p>
+                                <div class="suite-price">450 € / nuit</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chambres -->
+            <section class="page" id="rooms">
+                <div class="page-header">
+                    <h1><i class="fa fa-bed" aria-hidden="true"></i> Gestion des Chambres</h1>
+                    <p>Parcourez et gérez toutes les chambres de votre hôtel</p>
+                    <button class="btn btn-primary" id="addRoomBtn">
+                        <i class="fa fa-plus" aria-hidden="true"></i> Ajouter une chambre
+                    </button>
+                </div>
+
+                <div class="page-toolbar">
+                    <div class="search-container">
+                        <i class="fa fa-search" aria-hidden="true"></i>
+                        <input type="search" id="roomSearch" placeholder="Rechercher une chambre..." 
+                               aria-label="Rechercher une chambre">
+                    </div>
+                    
+                    <div class="toolbar-actions">
+                        <div class="filter-dropdown">
+                            <button class="btn btn-outline" id="filterBtn" aria-haspopup="true" aria-expanded="false">
+                                <i class="fa fa-filter" aria-hidden="true"></i> Filtres
+                            </button>
+                            <div class="filter-menu hidden" id="filterMenu" role="menu">
+                                <label><input type="checkbox" class="filter-option" value="free" checked> Libres</label>
+                                <label><input type="checkbox" class="filter-option" value="occupied" checked> Occupées</label>
+                                <label><input type="checkbox" class="filter-option" value="reserved" checked> Réservées</label>
+                                <label><input type="checkbox" class="filter-option" value="maintenance" checked> Maintenance</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="room-categories">
+                    <button class="category-btn active" data-category="all">
+                        <i class="fas fa-th" aria-hidden="true"></i> Toutes
+                    </button>
+                    <button class="category-btn" data-category="suite">
+                        <i class="fas fa-crown" aria-hidden="true"></i> Suites
+                    </button>
+                    <button class="category-btn" data-category="deluxe">
+                        <i class="fas fa-gem" aria-hidden="true"></i> Deluxe
+                    </button>
+                    <button class="category-btn" data-category="standard">
+                        <i class="fas fa-star" aria-hidden="true"></i> Standard
+                    </button>
+                </div>
+
+                <div class="rooms-grid" id="roomsGrid" role="list">
+                    <!-- Les chambres seront chargées par JavaScript -->
+                </div>
+            </section>
+
+            <!-- Réservations -->
+            <section class="page" id="reservations">
+                <div class="page-header">
+                    <h1><i class="fa fa-calendar-alt" aria-hidden="true"></i> Réservations</h1>
+                    <p>Gérez toutes les réservations en cours et à venir</p>
+                    <button class="btn btn-primary" id="addBookingBtn">
+                        <i class="fa fa-calendar-plus" aria-hidden="true"></i> Nouvelle réservation
+                    </button>
+                </div>
+
+                <div class="reservations-tabs" role="tablist">
+                    <button class="tab-btn active" data-tab="current" role="tab" aria-selected="true">En cours</button>
+                    <button class="tab-btn" data-tab="upcoming" role="tab" aria-selected="false">À venir</button>
+                    <button class="tab-btn" data-tab="past" role="tab" aria-selected="false">Passées</button>
+                </div>
+
+                <div class="reservations-content">
+                    <div class="reservations-list active" id="currentReservations" role="tabpanel"></div>
+                    <div class="reservations-list" id="upcomingReservations" role="tabpanel" hidden></div>
+                    <div class="reservations-list" id="pastReservations" role="tabpanel" hidden></div>
+                </div>
+            </section>
+
+            <!-- Clients -->
+            <section class="page" id="clients">
+                <div class="page-header">
+                    <h1><i class="fa fa-users" aria-hidden="true"></i> Gestion des Clients</h1>
+                    <p>Gérez votre base de données clients premium</p>
+                    <button class="btn btn-primary" id="addClientBtn">
+                        <i class="fa fa-user-plus" aria-hidden="true"></i> Ajouter un client
+                    </button>
+                </div>
+
+                <div class="clients-content">
+                    <div class="clients-stats">
+                        <div class="client-stat">
+                            <i class="fa fa-user-check" aria-hidden="true"></i>
+                            <div>
+                                <h3 id="totalClients">156</h3>
+                                <p>Clients total</p>
+                            </div>
+                        </div>
+                        <div class="client-stat">
+                            <i class="fa fa-crown" aria-hidden="true"></i>
+                            <div>
+                                <h3 id="vipClients">12</h3>
+                                <p>Clients VIP</p>
+                            </div>
+                        </div>
+                        <div class="client-stat">
+                            <i class="fa fa-star" aria-hidden="true"></i>
+                            <div>
+                                <h3 id="repeatClients">89</h3>
+                                <p>Clients fidèles</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="clients-table">
+                        <div class="table-header">
+                            <h3>Liste des clients</h3>
+                        </div>
+                        <div class="table-container">
+                            <table aria-label="Liste des clients">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">ID</th>
+                                        <th scope="col">Nom</th>
+                                        <th scope="col">Email</th>
+                                        <th scope="col">Téléphone</th>
+                                        <th scope="col">Dernier séjour</th>
+                                        <th scope="col">Statut</th>
+                                        <th scope="col">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="clientsTable">
+                                    <!-- Les clients seront chargés par JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Factures -->
+            <section class="page" id="invoices">
+                <div class="page-header">
+                    <h1><i class="fa fa-file-invoice" aria-hidden="true"></i> Factures</h1>
+                    <p>Gérez toutes les factures et paiements</p>
+                </div>
+                
+                <div class="invoices-content">
+                    <div class="invoices-stats">
+                        <div class="invoice-stat">
+                            <i class="fa fa-euro-sign" aria-hidden="true"></i>
+                            <div>
+                                <h3>24,580 €</h3>
+                                <p>Chiffre ce mois</p>
+                            </div>
+                        </div>
+                        <div class="invoice-stat">
+                            <i class="fa fa-file-invoice-dollar" aria-hidden="true"></i>
+                            <div>
+                                <h3>45</h3>
+                                <p>Factures en attente</p>
+                            </div>
+                        </div>
+                        <div class="invoice-stat">
+                            <i class="fa fa-check-circle" aria-hidden="true"></i>
+                            <div>
+                                <h3>89%</h3>
+                                <p>Taux de paiement</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="invoices-list">
+                        <h3>Dernières factures</h3>
+                        <div class="table-container">
+                            <table aria-label="Liste des factures">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">N° Facture</th>
+                                        <th scope="col">Client</th>
+                                        <th scope="col">Date</th>
+                                        <th scope="col">Montant</th>
+                                        <th scope="col">Statut</th>
+                                        <th scope="col">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="invoicesTable">
+                                    <!-- Les factures seront chargées par JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Paramètres -->
+            <section class="page" id="settings">
+                <div class="page-header">
+                    <h1><i class="fa fa-cogs" aria-hidden="true"></i> Paramètres</h1>
+                    <p>Configurez votre application Hotel Manager Pro</p>
+                </div>
+
+                <div class="settings-container">
+                    <div class="settings-sidebar" role="tablist">
+                        <button class="settings-tab active" data-tab="general" role="tab" aria-selected="true">
+                            <i class="fa fa-sliders-h" aria-hidden="true"></i> Général
+                        </button>
+                        <button class="settings-tab" data-tab="hotel" role="tab" aria-selected="false">
+                            <i class="fa fa-hotel" aria-hidden="true"></i> Hôtel
+                        </button>
+                        <button class="settings-tab" data-tab="security" role="tab" aria-selected="false">
+                            <i class="fa fa-shield-alt" aria-hidden="true"></i> Sécurité
+                        </button>
+                        <button class="settings-tab" data-tab="notifications" role="tab" aria-selected="false">
+                            <i class="fa fa-bell" aria-hidden="true"></i> Notifications
+                        </button>
+                        <button class="settings-tab" data-tab="integrations" role="tab" aria-selected="false">
+                            <i class="fa fa-plug" aria-hidden="true"></i> Intégrations
+                        </button>
+                    </div>
+
+                    <div class="settings-content">
+                        <div class="tab-pane active" id="general-tab" role="tabpanel">
+                            <h3><i class="fa fa-sliders-h" aria-hidden="true"></i> Paramètres généraux</h3>
+                            <form class="settings-form" id="generalSettingsForm">
+                                <div class="form-group">
+                                    <label for="hotelName">Nom de l'hôtel</label>
+                                    <input type="text" value="Hôtel Luxe Palace" class="form-control" id="hotelName">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="currency">Devise</label>
+                                    <select class="form-control" id="currency">
+                                        <option value="€">€ Euro</option>
+                                        <option value="$">$ Dollar</option>
+                                        <option value="£">£ Livre</option>
+                                        <option value="DH">DH Dirham</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="timezone">Fuseau horaire</label>
+                                    <select class="form-control" id="timezone">
+                                       <option value="Europe/Paris">Europe/Paris</option>
+                                       <option value="UTC">UTC</option>
+                                       <option value="America/New_York">America/New_York</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Aide -->
+            <section class="page" id="help">
+                <div class="page-header">
+                    <h1><i class="fa fa-question-circle" aria-hidden="true"></i> Aide & Support</h1>
+                    <p>Documentation et support technique</p>
+                </div>
+                
+                <div class="help-content">
+                    <div class="help-cards">
+                        <div class="help-card">
+                            <i class="fa fa-book" aria-hidden="true"></i>
+                            <h3>Documentation</h3>
+                            <p>Guide complet d'utilisation</p>
+                            <button class="btn btn-outline">Accéder</button>
+                        </div>
+                        <div class="help-card">
+                            <i class="fa fa-video" aria-hidden="true"></i>
+                            <h3>Tutoriels vidéo</h3>
+                            <p>Apprenez en vidéo</p>
+                            <button class="btn btn-outline">Regarder</button>
+                        </div>
+                        <div class="help-card">
+                            <i class="fa fa-headset" aria-hidden="true"></i>
+                            <h3>Support 24/7</h3>
+                            <p>Assistance technique</p>
+                            <button class="btn btn-primary">Contacter</button>
+                        </div>
+                        <div class="help-card">
+                            <i class="fa fa-envelope" aria-hidden="true"></i>
+                            <h3>Contact</h3>
+                            <p>support@hotelmanagerpro.com</p>
+                            <button class="btn btn-outline">Écrire</button>
+                        </div>
+                    </div>
+                    
+                    <div class="faq-section">
+                        <h3>Questions fréquentes</h3>
+                        <div class="faq-list">
+                            <details class="faq-item">
+                                <summary>Comment ajouter une nouvelle chambre ?</summary>
+                                <p>Cliquez sur le bouton "Ajouter une chambre" dans la page Chambres, remplissez le formulaire et sauvegardez.</p>
+                            </details>
+                            <details class="faq-item">
+                                <summary>Comment modifier le statut d'une chambre ?</summary>
+                                <p>Cliquez sur la chambre dans la grille, puis utilisez les boutons d'action pour changer le statut.</p>
+                            </details>
+                            <details class="faq-item">
+                                <summary>Comment générer une facture ?</summary>
+                                <p>Dans la page Factures, cliquez sur "Nouvelle facture" et sélectionnez le client et la réservation.</p>
+                            </details>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js".js"></script>
+</body>
+</html>
